@@ -1,30 +1,44 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
     <GenerateDependencyFile>false</GenerateDependencyFile>
-    <UseWPF>true</UseWPF>
-    <Platforms>x64</Platforms>
-    <PlatformTarget>x64</PlatformTarget>
+    <NoWarn>MSB3277</NoWarn>
     <AssemblyName>Pedal LFmono.NET</AssemblyName>
     <RootNamespace>LFMono</RootNamespace>
-    <Nullable>enable</Nullable>
+    <Version>2.0.1</Version>
+    <Nullable>disable</Nullable>
     <Optimize>true</Optimize>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <OutputPath>C:\Program Files\ReBuzz\Gear\Effects\</OutputPath>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ReBuzzDir Condition="'$(ReBuzzDir)' == ''">C:\Program Files\ReBuzz</ReBuzzDir>
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="BuzzGUI.Interfaces">
-      <HintPath>C:\Program Files\ReBuzz\BuzzGUI.Interfaces.dll</HintPath>
+      <HintPath>$(ReBuzzDir)\BuzzGUI.Interfaces.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="BuzzGUI.Common">
-      <HintPath>C:\Program Files\ReBuzz\BuzzGUI.Common.dll</HintPath>
+      <HintPath>$(ReBuzzDir)\BuzzGUI.Common.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+
+  <!-- Effect: Gear\Effects. Only the dll is deployed. A running ReBuzz blocks the copy
+       without failing the build, so check the version in About... after deploying. -->
+  <Target Name="DeployToReBuzz" AfterTargets="Build">
+    <Message Text="Deploying $(TargetFileName) -> $(ReBuzzDir)\Gear\Effects\" Importance="high" />
+    <Copy SourceFiles="$(TargetPath)"
+          DestinationFolder="$(ReBuzzDir)\Gear\Effects\"
+          ContinueOnError="true" />
+  </Target>
 
 </Project>
